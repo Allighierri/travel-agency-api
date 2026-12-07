@@ -61,4 +61,10 @@ export class User {
   checkIfPasswordMatch(unencryptedPassword: string) {
     return bcrypt.compareSync(unencryptedPassword, this.password);
   }
+
+  // Users are joined into tours and bookings: never send the password hash in a response.
+  toJSON() {
+    const { password, ...rest } = this;
+    return rest;
+  }
 }
