@@ -6,9 +6,16 @@ import { Tourist } from 'orm/entities/tourists/Tourist';
 
 import { CrudService } from './CrudService';
 
-class BookingService extends CrudService<Booking, BookingDto> {
+export class BookingService extends CrudService<Booking, BookingDto> {
   constructor() {
-    super(Booking, ['client', 'tourDeparture', 'tourDeparture.tour', 'tourDeparture.carrier', 'manager', 'tourists']);
+    super(Booking, 'Booking', [
+      'client',
+      'tourDeparture',
+      'tourDeparture.tour',
+      'tourDeparture.carrier',
+      'manager',
+      'tourists',
+    ]);
   }
 
   // touristIds -> many-to-many relation; TypeORM rewrites the booking_tourists rows on save
@@ -20,5 +27,3 @@ class BookingService extends CrudService<Booking, BookingDto> {
     return entity;
   }
 }
-
-export const bookingService = new BookingService();

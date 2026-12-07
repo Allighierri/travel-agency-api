@@ -3,4 +3,8 @@ import { Client } from 'orm/entities/clients/Client';
 
 import { CrudService } from './CrudService';
 
-export const clientService = new CrudService<Client, ClientDto>(Client, ['bookings']);
+export class ClientService extends CrudService<Client, ClientDto> {
+  constructor() {
+    super(Client, 'Client', ['bookings']);
+  }
+}

@@ -3,4 +3,8 @@ import { Carrier } from 'orm/entities/carriers/Carrier';
 
 import { CrudService } from './CrudService';
 
-export const carrierService = new CrudService<Carrier, CarrierDto>(Carrier);
+export class CarrierService extends CrudService<Carrier, CarrierDto> {
+  constructor() {
+    super(Carrier, 'Carrier');
+  }
+}

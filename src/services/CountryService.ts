@@ -3,4 +3,8 @@ import { Country } from 'orm/entities/countries/Country';
 
 import { CrudService } from './CrudService';
 
-export const countryService = new CrudService<Country, CountryDto>(Country, ['cities']);
+export class CountryService extends CrudService<Country, CountryDto> {
+  constructor() {
+    super(Country, 'Country', ['cities']);
+  }
+}

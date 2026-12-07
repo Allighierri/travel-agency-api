@@ -1,4 +1,4 @@
-import { EntityManager, getManager, getRepository } from 'typeorm';
+import { EntityManager, getManager } from 'typeorm';
 
 import { TourDto, TourHotelDto } from 'dto/tour';
 import { Tour } from 'orm/entities/tours/Tour';
@@ -8,14 +8,14 @@ import { CrudService } from './CrudService';
 
 export type CreateTourData = TourDto & { createdById: number };
 
-class TourService extends CrudService<Tour, CreateTourData> {
+export class TourService extends CrudService<Tour, CreateTourData> {
   constructor() {
-    super(Tour);
+    super(Tour, 'Tour');
   }
 
   // Tour with its operator, author, departures and hotels (with city and country) in visit order.
   private query() {
-    return getRepository(Tour)
+    return this.repository
       .createQueryBuilder('tour')
       .leftJoinAndSelect('tour.tourOperator', 'tourOperator')
       .leftJoinAndSelect('tour.createdBy', 'createdBy')
@@ -33,10 +33,11 @@ class TourService extends CrudService<Tour, CreateTourData> {
     return this.query().getMany();
   }
 
-  findOne(id: number) {
+  protected load(id: number) {
     return this.query().where('tour.id = :id', { id }).getOne();
   }
 
+  // The tour and its hotels are saved in one transaction.
   async create(dto: CreateTourData) {
     const { hotels, ...data } = dto;
     const id = await getManager().transaction(async (manager) => {
@@ -44,19 +45,18 @@ class TourService extends CrudService<Tour, CreateTourData> {
       if (hotels) await this.replaceHotels(manager, tour.id, hotels);
       return tour.id;
     });
-    return this.findOne(id) as Promise<Tour>;
+    return this.findOne(id);
   }
 
   async update(id: number, dto: Partial<CreateTourData>) {
     const { hotels, ...data } = dto;
-    const found = await getManager().transaction(async (manager) => {
+    await getManager().transaction(async (manager) => {
       const tour = await manager.findOne(Tour, id);
-      if (!tour) return false;
+      if (!tour) throw this.notFound(id);
       if (Object.keys(data).length !== 0) await manager.save(manager.merge(Tour, tour, data));
       if (hotels) await this.replaceHotels(manager, id, hotels);
-      return true;
     });
-    return found ? this.findOne(id) : undefined;
+    return this.findOne(id);
   }
 
   private async replaceHotels(manager: EntityManager, tourId: number, hotels: TourHotelDto[]) {
@@ -69,5 +69,3 @@ class TourService extends CrudService<Tour, CreateTourData> {
     }
   }
 }
-
-export const tourService = new TourService();
