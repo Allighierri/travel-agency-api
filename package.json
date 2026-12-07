@@ -1,7 +1,7 @@
 {
-  "name": "express-typescript-typeorm-boilerplate",
+  "name": "travel-agency-api",
   "version": "1.0.0",
-  "description": "RESTful API boilerplate with Typescript, TypeORM, ExpressJs & Mocha.",
+  "description": "REST API турагенції: Express, TypeORM, PostgreSQL",
   "engines": {
     "node": ">=20"
   },
