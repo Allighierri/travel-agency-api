@@ -1,12 +1,12 @@
 import { EntityManager, getManager } from 'typeorm';
 
-import { TourDto, TourHotelDto } from 'dto/tour';
+import { TourHotelRequestDTO, TourRequestDTO } from 'dto/TourRequestDTO';
 import { Tour } from 'orm/entities/tours/Tour';
 import { TourHotel } from 'orm/entities/tours/TourHotel';
 
 import { CrudService } from './CrudService';
 
-export type CreateTourData = TourDto & { createdById: number };
+export type CreateTourData = TourRequestDTO & { createdById: number };
 
 export class TourService extends CrudService<Tour, CreateTourData> {
   constructor() {
@@ -59,7 +59,7 @@ export class TourService extends CrudService<Tour, CreateTourData> {
     return this.findOne(id);
   }
 
-  private async replaceHotels(manager: EntityManager, tourId: number, hotels: TourHotelDto[]) {
+  private async replaceHotels(manager: EntityManager, tourId: number, hotels: TourHotelRequestDTO[]) {
     await manager.delete(TourHotel, { tourId });
     if (hotels.length !== 0) {
       await manager.insert(
