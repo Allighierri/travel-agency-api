@@ -393,7 +393,8 @@
                 "exec": [
                   "pm.test('Status 201', () => pm.response.to.have.status(201));",
                   "pm.collectionVariables.set('hotelId', pm.response.json().data.id);",
-                  "pm.test('Hotel contains city and country', () => { const d = pm.response.json().data; pm.expect(d.city.id).to.eql(pm.collectionVariables.get(\"cityId\")); pm.expect(d.city.country).to.have.property(\"name\"); });"
+                  "pm.test('Hotel contains city and country', () => { const d = pm.response.json().data; pm.expect(d.city.id).to.eql(pm.collectionVariables.get(\"cityId\")); pm.expect(d.city.country).to.have.property(\"name\"); });",
+                  "pm.test('ResponseDTO hides cityId', () => { const d = pm.response.json().data; pm.expect(d).to.not.have.property(\"cityId\"); });"
                 ]
               }
             }
@@ -435,7 +436,8 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Status 200', () => pm.response.to.have.status(200));",
-                  "pm.test('Hotel contains city and country', () => { const d = pm.response.json().data; pm.expect(d.city.id).to.eql(pm.collectionVariables.get(\"cityId\")); pm.expect(d.city.country).to.have.property(\"name\"); });"
+                  "pm.test('Hotel contains city and country', () => { const d = pm.response.json().data; pm.expect(d.city.id).to.eql(pm.collectionVariables.get(\"cityId\")); pm.expect(d.city.country).to.have.property(\"name\"); });",
+                  "pm.test('ResponseDTO hides cityId', () => { const d = pm.response.json().data; pm.expect(d).to.not.have.property(\"cityId\"); });"
                 ]
               }
             }
@@ -829,7 +831,8 @@
                 "exec": [
                   "pm.test('Status 201', () => pm.response.to.have.status(201));",
                   "pm.collectionVariables.set('tourId', pm.response.json().data.id);",
-                  "pm.test('Tour contains operator, author and hotels in visit order', () => { const d = pm.response.json().data; pm.expect(d.tourOperator.name).to.eql(\"Лазурні Тури\"); pm.expect(d.createdBy.email).to.eql(\"admin@admin.com\"); pm.expect(d.createdBy).to.not.have.property(\"password\"); pm.expect(d.tourHotels.map(h => h.visitOrder)).to.eql([1, 2]); pm.expect(d.tourHotels[0].hotel.city.country.name).to.be.a(\"string\"); });"
+                  "pm.test('Tour contains operator, author (only public fields) and hotels in visit order', () => { const d = pm.response.json().data; pm.expect(d.tourOperator.name).to.eql(\"Лазурні Тури\"); pm.expect(d.author.email).to.eql(\"admin@admin.com\"); pm.expect(d.author).to.have.all.keys(\"id\", \"name\", \"email\"); pm.expect(d.hotels.map(h => h.visitOrder)).to.eql([1, 2]); pm.expect(d.hotels[0].hotel.city.country.name).to.be.a(\"string\"); });",
+                  "pm.test('ResponseDTO hides foreign keys', () => { const d = pm.response.json().data; pm.expect(d).to.not.have.any.keys(\"tourOperatorId\", \"createdById\", \"createdBy\", \"tourHotels\"); });"
                 ]
               }
             }
@@ -871,7 +874,8 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Status 200', () => pm.response.to.have.status(200));",
-                  "pm.test('Tour contains operator, author and hotels in visit order', () => { const d = pm.response.json().data; pm.expect(d.tourOperator.name).to.eql(\"Лазурні Тури\"); pm.expect(d.createdBy.email).to.eql(\"admin@admin.com\"); pm.expect(d.createdBy).to.not.have.property(\"password\"); pm.expect(d.tourHotels.map(h => h.visitOrder)).to.eql([1, 2]); pm.expect(d.tourHotels[0].hotel.city.country.name).to.be.a(\"string\"); });"
+                  "pm.test('Tour contains operator, author (only public fields) and hotels in visit order', () => { const d = pm.response.json().data; pm.expect(d.tourOperator.name).to.eql(\"Лазурні Тури\"); pm.expect(d.author.email).to.eql(\"admin@admin.com\"); pm.expect(d.author).to.have.all.keys(\"id\", \"name\", \"email\"); pm.expect(d.hotels.map(h => h.visitOrder)).to.eql([1, 2]); pm.expect(d.hotels[0].hotel.city.country.name).to.be.a(\"string\"); });",
+                  "pm.test('ResponseDTO hides foreign keys', () => { const d = pm.response.json().data; pm.expect(d).to.not.have.any.keys(\"tourOperatorId\", \"createdById\", \"createdBy\", \"tourHotels\"); });"
                 ]
               }
             }
@@ -1413,7 +1417,8 @@
                 "exec": [
                   "pm.test('Status 201', () => pm.response.to.have.status(201));",
                   "pm.collectionVariables.set('bookingId', pm.response.json().data.id);",
-                  "pm.test('Booking contains client, departure with tour, manager and tourists (ManyToMany)', () => { const d = pm.response.json().data; pm.expect(d.client.email).to.eql(\"oleg.moroz@gmail.com\"); pm.expect(d.tourDeparture.tour).to.have.property(\"name\"); pm.expect(d.manager).to.not.have.property(\"password\"); pm.expect(d.tourists).to.have.lengthOf(2); });"
+                  "pm.test('Booking contains client, departure with tour, manager and tourists (ManyToMany)', () => { const d = pm.response.json().data; pm.expect(d.client.email).to.eql(\"oleg.moroz@gmail.com\"); pm.expect(d.tourDeparture.tour).to.have.property(\"name\"); pm.expect(d.manager).to.have.all.keys(\"id\", \"name\", \"email\"); pm.expect(d.tourists).to.have.lengthOf(2); });",
+                  "pm.test('amountDue is calculated', () => { const d = pm.response.json().data; pm.expect(d.amountDue).to.eql(d.totalPrice - d.paidAmount); });"
                 ]
               }
             }
@@ -1455,7 +1460,8 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Status 200', () => pm.response.to.have.status(200));",
-                  "pm.test('Booking contains client, departure with tour, manager and tourists (ManyToMany)', () => { const d = pm.response.json().data; pm.expect(d.client.email).to.eql(\"oleg.moroz@gmail.com\"); pm.expect(d.tourDeparture.tour).to.have.property(\"name\"); pm.expect(d.manager).to.not.have.property(\"password\"); pm.expect(d.tourists).to.have.lengthOf(2); });"
+                  "pm.test('Booking contains client, departure with tour, manager and tourists (ManyToMany)', () => { const d = pm.response.json().data; pm.expect(d.client.email).to.eql(\"oleg.moroz@gmail.com\"); pm.expect(d.tourDeparture.tour).to.have.property(\"name\"); pm.expect(d.manager).to.have.all.keys(\"id\", \"name\", \"email\"); pm.expect(d.tourists).to.have.lengthOf(2); });",
+                  "pm.test('amountDue is calculated', () => { const d = pm.response.json().data; pm.expect(d.amountDue).to.eql(d.totalPrice - d.paidAmount); });"
                 ]
               }
             }
@@ -1551,7 +1557,10 @@
               "listen": "test",
               "script": {
                 "type": "text/javascript",
-                "exec": ["pm.test('Status 400', () => pm.response.to.have.status(400));"]
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Errors come from the validator middleware', () => { const e = pm.response.json(); pm.expect(e.errorType).to.eql(\"Validation\"); pm.expect(e.errorsValidation.map(x => Object.keys(x)[0])).to.eql([\"fullName\", \"birthDate\", \"phone\", \"email\"]); });"
+                ]
               }
             }
           ],
